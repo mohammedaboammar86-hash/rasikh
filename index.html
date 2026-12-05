@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>أكاديمية راسخ</title>
+  <meta name="description" content="تطبيق أكاديمية راسخ التعليمية: بوابة ولي الأمر ومنصة الاختبارات والواجبات.">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="راسخ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root { --b1: #172554; --b2: #1e40af; --b3: #3b82f6; --gold: #f59e0b; --ink: #0f172a; --muted: #64748b; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; background: #f1f5f9; font-family: 'Cairo', 'Segoe UI', Tahoma, 'DejaVu Sans', sans-serif; color: var(--ink); overflow: hidden; }
+    .screen { position: fixed; inset: 0; display: none; }
+    .screen.on { display: block; }
+
+    /* الشاشة الأولى */
+    #home { background: linear-gradient(160deg, var(--b1), var(--b2) 60%, var(--b3)); color: #fff; overflow: auto; }
+    #home .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+    #home .logo { width: 150px; height: 150px; object-fit: contain; background: #fff; border-radius: 34px; padding: 14px; box-shadow: 0 14px 30px rgba(0,0,0,.25); }
+    #home h1 { margin: 16px 0 4px; font-size: 26px; }
+    #home .sub { opacity: .85; margin-bottom: 26px; font-size: 15px; }
+    .pick { width: min(420px, 100%); display: flex; align-items: center; gap: 14px; text-align: right; background: #fff; color: var(--ink); border: 0; border-radius: 20px; padding: 16px 18px;
+      margin-bottom: 14px; box-shadow: 0 10px 24px rgba(15,23,42,.18); font: inherit; cursor: pointer; transition: transform .12s; }
+    .pick:active { transform: scale(.98); }
+    .pick .ic { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; }
+    .pick b { display: block; font-size: 18px; }
+    .pick small { color: var(--muted); font-size: 13px; }
+    .pick.p .ic { background: #fef3c7; } .pick.s .ic { background: #dbeafe; }
+    #home .foot { margin-top: 18px; font-size: 12px; opacity: .7; }
+
+    /* المنصات */
+    .frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f1f5f9; display: none; padding-top: env(safe-area-inset-top); }
+    .frame.on { display: block; }
+    #loading { position: fixed; inset: 0; display: none; place-items: center; background: #fff; z-index: 5; }
+    #loading.on { display: grid; }
+    .spin { width: 42px; height: 42px; margin: 0 auto 12px; border: 4px solid #bfdbfe; border-top-color: var(--b2); border-radius: 50%; animation: s .8s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    #loading img { width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 16px; }
+
+    /* زرار التبديل */
+    #sw { position: fixed; left: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 8; width: 46px; height: 46px; border-radius: 50%; border: 0;
+      background: linear-gradient(135deg, var(--b1), var(--b3)); color: #fff; font-size: 20px; box-shadow: 0 8px 18px rgba(30,64,175,.4); display: none; cursor: pointer; opacity: .92; }
+    #sw.on { display: block; }
+    #sheet { position: fixed; inset: 0; z-index: 9; background: rgba(8,22,40,.45); display: none; align-items: flex-end; justify-content: center; }
+    #sheet.on { display: flex; }
+    #sheet .box { width: min(480px, 100%); background: #fff; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    #sheet h3 { margin: 0 0 12px; font-size: 17px; }
+    #sheet button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; margin-bottom: 8px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 16px; font: inherit; font-size: 16px; cursor: pointer; text-align: right; }
+    #sheet button.cur { border-color: var(--b2); background: #eff6ff; }
+
+    /* بدون إنترنت */
+    #offline { position: fixed; inset: 0; z-index: 10; background: #f1f5f9; display: none; place-items: center; padding: 24px; text-align: center; }
+    #offline.on { display: grid; }
+    #offline .card { background: #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 10px 24px rgba(15,23,42,.08); max-width: 380px; }
+    .btn { display: inline-block; border: 0; border-radius: 14px; padding: 12px 22px; font: inherit; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--b1), var(--b3)); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="home" class="screen">
+    <div class="wrap">
+      <img class="logo" src="icons/logo.png" alt="أكاديمية راسخ">
+      <h1>أكاديمية راسخ</h1>
+      <div class="sub">اختار هتدخل بإيه</div>
+      <button class="pick p" data-go="parent"><span class="ic">👨‍👩‍👦</span><span><b>ولي الأمر</b><small>متابعة الحضور والدرجات والتنبيهات</small></span></button>
+      <button class="pick s" data-go="exam"><span class="ic">🎓</span><span><b>الطالب</b><small>الاختبارات والواجبات والمراجعة</small></span></button>
+      <div class="foot">الاختيار بيتحفظ، وتقدر تغيّره في أي وقت من زرار ⇄</div>
+    </div>
+  </div>
+
+  <iframe id="f_parent" class="frame" title="بوابة ولي الأمر" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
+  <iframe id="f_exam" class="frame" title="منصة الاختبارات" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
+  <div id="loading"><div><img src="icons/logo.png" alt=""><div class="spin"></div><div style="color:#334155">جاري الفتح…</div></div></div>
+
+  <button id="sw" aria-label="تبديل المنصة">⇄</button>
+  <div id="sheet"><div class="box">
+    <h3>تروح فين؟</h3>
+    <button data-go="parent">👨‍👩‍👦 بوابة ولي الأمر</button>
+    <button data-go="exam">🎓 منصة الاختبارات</button>
+    <button data-go="home">🏠 الشاشة الأولى</button>
+  </div></div>
+
+  <div id="offline"><div class="card">
+    <div style="font-size:44px">📶</div>
+    <h2 style="margin:8px 0">مفيش إنترنت</h2>
+    <p style="color:#64748b;line-height:1.8">اتأكد إن النت أو الواي فاي شغال، وبعدين دوس «حاول تاني».</p>
+    <button class="btn" id="retry">حاول تاني</button>
+  </div></div>
+
+  <script>
+  (function () {
+    'use strict';
+    /* روابط المنصات (روابط النشر الثابتة؛ لو اتغيرت يتعدلوا هنا بس) */
+    var APPS = {
+      parent: 'https://script.google.com/macros/s/AKfycbwAKN-P7XoOQTpuCMfs2YFUlYjclYz-trC7meWM9Pen6wNVUIiEPWLvlgkq1Nuy4Bvq5w/exec',
+      exam: 'https://script.google.com/macros/s/AKfycbyneB0aVYbWAReAZLjQkTARaNGeEuI4DP5kyrEOvvBIIin5WARINXjfdb5MSUUJfYvB/exec'
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    var cur = '';
+
+    function withApp(url) {
+      var i = url.indexOf('#'), base = i >= 0 ? url.slice(0, i) : url, hash = i >= 0 ? url.slice(i) : '';
+      if (!/[?&]app=1(&|$)/.test(base)) base += (base.indexOf('?') >= 0 ? '&' : '?') + 'app=1';
+      return base + hash;
+    }
+    function frame(k) { return $('f_' + k); }
+
+    function show(k, url) {
+      if (k === 'home') {
+        cur = ''; $('home').classList.add('on'); $('sw').classList.remove('on');
+        ['parent', 'exam'].forEach(function (x) { frame(x).classList.remove('on'); });
+        $('loading').classList.remove('on');
+        return;
+      }
+      cur = k; store.set('rk_app_role', k);
+      $('home').classList.remove('on'); $('sw').classList.add('on');
+      ['parent', 'exam'].forEach(function (x) { frame(x).classList.toggle('on', x === k); });
+      var f = frame(k);
+      if (url || !f.getAttribute('src')) {
+        $('loading').classList.add('on');
+        f.setAttribute('src', withApp(url || APPS[k]));
+      }
+    }
+    ['parent', 'exam'].forEach(function (k) {
+      frame(k).addEventListener('load', function () { if (cur === k) setTimeout(function () { $('loading').classList.remove('on'); }, 400); });
+    });
+
+    /* المنصات بتطلب التنقل جوه التطبيق (بدل ما تفتح المتصفح) */
+    function whichFrame(src) {
+      var out = '';
+      ['parent', 'exam'].forEach(function (k) {
+        try { var w = src; for (var i = 0; i < 6 && w; i++) { if (w === frame(k).contentWindow) { out = k; break; } if (w === w.parent) break; w = w.parent; } } catch (e) {}
+      });
+      return out;
+    }
+    window.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (typeof d !== 'object' || !/^rk-app-/.test(d.type || '')) return;
+      if (!/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(String(ev.origin))) return;
+      var from = whichFrame(ev.source);
+      if (!from) return;
+      if (d.type === 'rk-app-reload') { show(from, frame(from).getAttribute('src')); return; }
+      if (d.type === 'rk-app-nav' && typeof d.url === 'string') {
+        var target = d.url.indexOf(APPS.exam) === 0 ? 'exam' : d.url.indexOf(APPS.parent) === 0 ? 'parent' : '';
+        if (target) show(target, d.url);
+      }
+    });
+
+    /* الأزرار */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-go]');
+      if (b) { $('sheet').classList.remove('on'); show(b.getAttribute('data-go')); return; }
+      if (e.target.id === 'sheet') $('sheet').classList.remove('on');
+    });
+    $('sw').addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#sheet [data-go]'), function (b) { b.classList.toggle('cur', b.getAttribute('data-go') === cur); });
+      $('sheet').classList.add('on');
+    });
+
+    /* الإنترنت */
+    function net() { $('offline').classList.toggle('on', navigator.onLine === false); }
+    window.addEventListener('online', function () { net(); if (cur && frame(cur)) show(cur, frame(cur).getAttribute('src')); });
+    window.addEventListener('offline', net);
+    $('retry').addEventListener('click', function () { net(); if (navigator.onLine !== false && cur) show(cur, frame(cur).getAttribute('src')); });
+
+    /* البداية: الرابط ممكن يحدد المنصة (?to=parent أو ?to=exam) وإلا آخر اختيار */
+    var q = (location.search.match(/[?&]to=(parent|exam)/) || [])[1];
+    var role = q || store.get('rk_app_role');
+    net();
+    show(role === 'parent' || role === 'exam' ? role : 'home');
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  })();
+  </script>
+</body>
+</html>
